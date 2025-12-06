@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forty Rules of Love - Flipbook</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Georgia, 'Times New Roman', serif;
+            background: linear-gradient(135deg, #475569 0%, #1e3a8a 50%, #1e293b 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .flipbook-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+        }
+
+        .page {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            aspect-ratio: 1/1;
+            transition: transform 0.3s ease;
+        }
+
+        .page.flipping {
+            transform: scale(0.95);
+        }
+
+        .cover-page {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cover-page img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .cover-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, transparent, rgba(0,0,0,0.3), rgba(0,0,0,0.6));
+        }
+
+        .cover-content {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            padding: 2rem;
+        }
+
+        .cover-content h1 {
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.05em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+
+        .cover-content h2 {
+            font-size: 1.5rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            color: #cbd5e1;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+        }
+
+        .cover-content .author {
+            font-size: 1.25rem;
+            text-align: center;
+            color: #d1d5db;
+            margin-bottom: 3rem;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+        }
+
+        .cover-quote {
+            position: absolute;
+            bottom: 2rem;
+            left: 2rem;
+            right: 2rem;
+        }
+
+        .cover-quote p {
+            font-size: 1rem;
+            text-align: center;
+            font-style: italic;
+            color: #cbd5e1;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+        }
+
+        .rule-page {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f1f5f9 0%, #dbeafe 50%, #e2e8f0 100%);
+            padding: 3rem;
+            position: relative;
+        }
+
+        .rule-content {
+            max-width: 580px;
+            text-align: center;
+        }
+
+        .rule-text {
+            font-size: 1.125rem;
+            line-height: 1.8;
+            color: #1e293b;
+        }
+
+        .rule-dots {
+            margin-top: 2rem;
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .dot-blue {
+            background: #1e3a8a;
+        }
+
+        .dot-gray {
+            background: #94a3b8;
+        }
+
+        .rule-number {
+            position: absolute;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            font-size: 1.875rem;
+            color: #1e3a8a;
+        }
+
+        .back-page {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1e293b 0%, #1e3a8a 50%, #475569 100%);
+            color: white;
+            padding: 2rem;
+        }
+
+        .back-content {
+            text-align: center;
+        }
+
+        .back-quote {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: #d1d5db;
+            font-style: italic;
+        }
+
+        .back-divider {
+            width: 6rem;
+            height: 4px;
+            background: #94a3b8;
+            margin: 2rem auto;
+        }
+
+        .back-message {
+            font-size: 1.125rem;
+            color: #9ca3af;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 1.5rem;
+            padding: 0 1rem;
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: #1e3a8a;
+            color: #f1f5f9;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            transition: all 0.2s;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: #1e40af;
+        }
+
+        .btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .page-counter {
+            color: #cbd5e1;
+            font-size: 1.125rem;
+        }
+
+        .page-counter .separator {
+            margin: 0 0.5rem;
+            color: #9ca3af;
+        }
+
+        .status-text {
+            margin-top: 1rem;
+            text-align: center;
+            color: #d1d5db;
+            font-size: 0.875rem;
+        }
+
+        .chevron {
+            width: 20px;
+            height: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .cover-content h1 {
+                font-size: 2rem;
+            }
+            .cover-content h2 {
+                font-size: 1.25rem;
+            }
+            .rule-text {
+                font-size: 1rem;
+            }
+            .rule-page {
+                padding: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="flipbook-container">
+        <div id="pageContainer" class="page"></div>
+        
+        <div class="controls">
+            <button id="prevBtn" class="btn">
+                <svg class="chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+                Previous
+            </button>
+            
+            <div class="page-counter">
+                <span id="currentPage">0</span>
+                <span class="separator">/</span>
+                <span id="totalPages">41</span>
+            </div>
+            
+            <button id="nextBtn" class="btn">
+                Next
+                <svg class="chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+            </button>
+        </div>
+        
+        <div id="statusText" class="status-text">Begin your journey</div>
+    </div>
+
+    <script>
+        const rules = [
+            { num: 1, text: "How we see God reflects how we see ourselves. If God brings fear and blame, there is too much fear and blame inside us. If we see God as full of love and compassion, so are we." },
+            { num: 2, text: "The path to Truth is a labor of the heart, not the head. Make your heart your guide. Meet and prevail over your ego with your heart. Knowing your ego leads to knowledge of God." },
+            { num: 3, text: "You can study God through everything in the universe. But if you need to know where His abode is, there is only one place: in the heart of a true lover." },
+            { num: 4, text: "Intellect and love are made of different materials. Intellect ties people in knots and risks nothing, but love dissolves all tangles and risks everything. A broken heart hides treasures." },
+            { num: 5, text: "Most problems stem from linguistic mistakes and misunderstanding. Don't take words at face value. In the zone of love, language becomes obsolete. What cannot be put into words can only be grasped through silence." },
+            { num: 6, text: "Loneliness and solitude are different. When lonely, it's easy to delude yourself. Solitude means being alone without feeling lonely. Find a person who will be your mirror to truly see yourself and God within you." },
+            { num: 7, text: "Whatever happens in life, do not enter the neighborhood of despair. Even when all doors close, God will open a new path for you. Be thankful for what you have been given and for all you have been denied." },
+            { num: 8, text: "Patience means to look at the end of a process. Look at the thorn and see the rose, look at the night and see the dawn. Lovers of God never run out of patience, knowing time is needed for the crescent moon to become full." },
+            { num: 9, text: "East, west, south, or north makes little difference. No matter your destination, make every journey a journey within. If you travel within, you'll travel the whole wide world and beyond." },
+            { num: 10, text: "Just as a midwife knows pain opens the way for birth, hardship is necessary for a new self to be born. As clay needs intense heat to become strong, love can only be perfected in pain." },
+            { num: 11, text: "The quest for love changes us. There is no seeker among those who search for love who has not matured on the way. The moment you start looking for love, you start to change within and without." },
+            { num: 12, text: "There are more fake gurus than stars in the universe. Don't confuse power-driven people with true mentors. A genuine spiritual master will help you appreciate your inner self. True mentors are transparent as glass, letting God's light pass through." },
+            { num: 13, text: "Try not to resist changes that come your way. Let life live through you. Don't worry that your life is turning upside down. How do you know the side you're used to is better than the one to come?" },
+            { num: 14, text: "God is busy with your work, outwardly and inwardly. He is fully occupied with you. Every human is a work in progress moving toward perfection. We are each an unfinished work of art waiting to be completed." },
+            { num: 15, text: "It's easy to love a perfect God. What's difficult is to love fellow humans with their imperfections. Remember, one can only know what one is capable of loving. Unless we learn to love God's creation, we can neither truly love nor know God." },
+            { num: 16, text: "Real faith is the one inside. The rest washes off. There is only one dirt that cannot be cleansed with water: the stain of hatred and bigotry. You can purify your body through fasting, but only love will purify your heart." },
+            { num: 17, text: "The whole universe is contained within you. Everything you see, including what you despise, is present within you in varying degrees. Do not look for the devil outside yourself. It is an ordinary voice within." },
+            { num: 18, text: "If you want to change how others treat you, first change how you treat yourself. Once you achieve self-love, be thankful for every thorn thrown your way. It's a sign you will soon be showered in roses." },
+            { num: 19, text: "Fret not where the road will take you. Concentrate on the first step. That's the hardest part and what you're responsible for. Once you take that step, let everything do what it naturally does. Don't go with the flow. Be the flow." },
+            { num: 20, text: "We were all created in His image, yet each created different and unique. No two hearts beat to the same rhythm. Disrespecting differences and imposing your thoughts on others disrespects God's holy scheme." },
+            { num: 21, text: "When a true lover of God goes into a tavern, it becomes his prayer chamber. In everything we do, it's our hearts that make the difference, not our outer appearance. Sufis see with a third eye that sees the inner realm." },
+            { num: 22, text: "Life is a temporary loan and this world is an imitation of Reality. Only children mistake a toy for the real thing. Stay away from extremes, for they will destroy your inner balance. A Sufi always remains mild and moderate." },
+            { num: 23, text: "The human being has a unique place among God's creation. Each of us is designed to be God's delegate on earth. Ask yourself how often you behave like a delegate. It falls upon each to discover the divine spirit inside and live by it." },
+            { num: 24, text: "Hell is in the here and now. So is heaven. Quit worrying about hell or dreaming about heaven, as both are present in this very moment. Every time we fall in love, we ascend to heaven. Every time we hate, we tumble into hell's fires." },
+            { num: 25, text: "Each reader comprehends the Holy Quran on different levels of understanding. There are four levels of insight: the outer meaning, the inner level, the inner of the inner, and a fourth level so deep it cannot be put into words." },
+            { num: 26, text: "The universe is one being. Everything is interconnected through an invisible web of stories. Do no harm. Practice compassion. Do not gossip. Words do not vanish but are stored in infinite space. One man's pain hurts us all. One man's joy makes everyone smile." },
+            { num: 27, text: "Whatever you speak, good or evil, will come back to you. If someone harbors ill thoughts about you, saying bad things will make matters worse. For forty days and nights, say and think nice things about that person. You will be different inside." },
+            { num: 28, text: "The past is an interpretation. The future is an illusion. Time moves through us in endless spirals. Eternity means timelessness. If you want eternal illumination, put the past and future out of your mind and remain in the present moment." },
+            { num: 29, text: "Destiny doesn't mean your life is predetermined. Living everything to fate and not actively contributing to the music of the universe is ignorance. Your destiny is the level where you play your tune. How well you play is entirely in your hands." },
+            { num: 30, text: "The true Sufi patiently endures even when unjustly accused and attacked, uttering not a single bad word about critics. A Sufi never apportions blame. How can there be opponents when there is no self in the first place? There is only One." },
+            { num: 31, text: "If you want to strengthen your faith, soften inside. For your faith to be rock solid, your heart needs to be as soft as a feather. Through life's incidents, we learn to become less selfish and more compassionate and generous." },
+            { num: 32, text: "Nothing should stand between you and God. Not imams, priests, rabbis, or spiritual masters. Believe in your values, but never lord them over others. If you keep breaking hearts, whatever religious duty you perform is no good. Let God be your guide." },
+            { num: 33, text: "While everyone strives to get somewhere and become someone, only to leave it all behind, you aim for the supreme stage of nothingness. Live this life as light and empty as the number zero. It's not what we aspire to achieve but the consciousness of nothingness that keeps us going." },
+            { num: 34, text: "Submission does not mean being weak or passive. True power resides in submission, a power from within. Those who submit to the divine essence of life will live in unperturbed tranquility even when the world goes through turbulence." },
+            { num: 35, text: "In this world, it's not similarities that take us forward, but blunt opposites. All opposites in the universe are present within each of us. The believer needs to meet the unbeliever within. Faith is a gradual process that necessitates its seeming opposite: disbelief." },
+            { num: 36, text: "This world is erected on reciprocity. Neither a drop of kindness nor a speck of evil will remain unreciprocated. If somebody is setting a trap, remember, so is God. He is the biggest plotter. Not even a leaf stirs outside God's knowledge." },
+            { num: 37, text: "God is a meticulous clockmaker. So precise is His order that everything on earth happens in its own time. Neither a minute late nor early. For each there is a time to love and a time to die." },
+            { num: 38, text: "It's never too late to ask yourself: Am I ready to change the life I'm living? Am I ready to change within? If a single day is the same as the day before, it's a pity. At every moment, one should be renewed again. The only way to be born into a new life is to die before death." },
+            { num: 39, text: "While parts change, the whole always remains the same. For every thief who departs, a new one is born. Every decent person who passes away is replaced by a new one. Nothing remains the same, yet nothing ever really changes. For every Sufi who dies, another is born somewhere." },
+            { num: 40, text: "A life without love is of no account. Don't ask what kind of love you should seek. Divisions only lead to more divisions. Love has no labels. Love is the water of life. A lover is a soul of fire. The universe turns differently when fire loves water." }
+        ];
+
+        let currentPage = 0;
+        let isFlipping = false;
+        const totalPages = rules.length + 2;
+
+        function renderCover() {
+            return `
+                <div class="cover-page">
+                    <img src="https://wallpaperaccess.com/full/7893231.jpg" alt="Cover">
+                    <div class="cover-overlay"></div>
+                    <div class="cover-content">
+                        <h1>Forty Rules of Love</h1>
+                        <h2>Book Summary</h2>
+                        <p class="author">Elif Shafak</p>
+                        <div class="cover-quote">
+                            <p>"They say love doesn't make sense.<br/>I say it is the only thing that makes me alive"</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderRule(rule) {
+            return `
+                <div class="rule-page">
+                    <div class="rule-content">
+                        <p class="rule-text">${rule.text}</p>
+                        <div class="rule-dots">
+                            <div class="dot dot-blue"></div>
+                            <div class="dot dot-gray"></div>
+                            <div class="dot dot-blue"></div>
+                        </div>
+                    </div>
+                    <div class="rule-number">${rule.num}</div>
+                </div>
+            `;
+        }
+
+        function renderBack() {
+            return `
+                <div class="back-page">
+                    <div class="back-content">
+                        <p class="back-quote">"They say love doesn't make sense.<br/>I say it is the only thing that makes me alive"</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updatePage() {
+            const container = document.getElementById('pageContainer');
+            
+            if (currentPage === 0) {
+                container.innerHTML = renderCover();
+            } else if (currentPage === totalPages - 1) {
+                container.innerHTML = renderBack();
+            } else {
+                container.innerHTML = renderRule(rules[currentPage - 1]);
+            }
+
+            document.getElementById('currentPage').textContent = currentPage;
+            document.getElementById('prevBtn').disabled = currentPage === 0;
+            document.getElementById('nextBtn').disabled = currentPage === totalPages - 1;
+
+            const statusText = document.getElementById('statusText');
+            if (currentPage === 0) {
+                statusText.textContent = 'Begin your journey';
+            } else if (currentPage === totalPages - 1) {
+                statusText.textContent = 'The journey continues within';
+            } else {
+                statusText.textContent = `Rule ${currentPage} of 40`;
+            }
+        }
+
+        function nextPage() {
+            if (currentPage < totalPages - 1 && !isFlipping) {
+                isFlipping = true;
+                const container = document.getElementById('pageContainer');
+                container.classList.add('flipping');
+                
+                setTimeout(() => {
+                    currentPage++;
+                    updatePage();
+                    container.classList.remove('flipping');
+                    isFlipping = false;
+                }, 300);
+            }
+        }
+
+        function prevPage() {
+            if (currentPage > 0 && !isFlipping) {
+                isFlipping = true;
+                const container = document.getElementById('pageContainer');
+                container.classList.add('flipping');
+                
+                setTimeout(() => {
+                    currentPage--;
+                    updatePage();
+                    container.classList.remove('flipping');
+                    isFlipping = false;
+                }, 300);
+            }
+        }
+
+        document.getElementById('prevBtn').addEventListener('click', prevPage);
+        document.getElementById('nextBtn').addEventListener('click', nextPage);
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') prevPage();
+            if (e.key === 'ArrowRight') nextPage();
+        });
+
+        // Initialize
+        updatePage();
+    </script>
+</body>
+</html>
